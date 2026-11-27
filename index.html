@@ -162,6 +162,7 @@
     <p class="lead" data-t="pLead">Every new computer gets 2 days free when Kraken Bot starts for the first time. After that, one licence works on one computer.</p>
     <div class="idpc">
       <input id="idpc" placeholder="PC-XXXXXXXX" maxlength="11" autocomplete="off" spellcheck="false">
+      <input id="invitat" placeholder="Invited by: PC-XXXXXXXX (optional)" maxlength="40" autocomplete="off" spellcheck="false" style="margin-top:10px">
       <p data-t="pId">Your computer ID (PC-XXXXXXXX) is at the top left of Kraken Bot, under the name, and in the welcome window (button “Copy ID”). Enter it here before you pay: the licence goes on that computer.</p>
     </div>
     <div class="pret">
@@ -169,7 +170,8 @@
       <div class="card best"><div class="per" data-t="p3">3 months</div><div class="suma">50 €</div><button data-luni="3" data-suma="50.00" data-t="pBuy">Pay with PayPal</button></div>
       <div class="card"><div class="per" data-t="p12">1 year</div><div class="suma">200 €</div><button data-luni="12" data-suma="200.00" data-t="pBuy">Pay with PayPal</button></div>
     </div>
-    <p class="lead" style="margin-top:26px" data-t="pDupa">After the payment your licence is activated, usually within a few hours. Kraken Bot shows a message and unlocks by itself — nothing to install or type. Questions? Write to us on Discord.</p>
+    <p class="lead" style="margin-top:26px" data-t="pInv">🎁 <b>Invite a friend, get 5 days free.</b> When someone you invited buys their first licence and writes your computer ID in “Invited by”, your licence gets 5 extra days.</p>
+    <p class="lead" data-t="pDupa">After the payment your licence is activated, usually within a few hours. Kraken Bot shows a message and unlocks by itself — nothing to install or type. Questions? Write to us on Discord.</p>
     <div style="text-align:center"><a class="btn discord" href="#" target="_blank" rel="noopener"><span data-t="disc">Join our Discord</span></a></div>
   </div>
 </section>
@@ -231,13 +233,19 @@
   const idIn = document.getElementById("idpc");
   try { const v = new URLSearchParams(location.search).get("pc"); if (v) idIn.value = v.toUpperCase(); } catch {}
   idIn.addEventListener("input", () => { idIn.value = idIn.value.toUpperCase().replace(/\s/g, ""); idIn.classList.remove("rau"); });
+  // 27 nov: invitații — ID-ul celui care a invitat (+5 zile pentru el la prima plată a invitatului); ?inv=PC-… îl completează
+  const invIn = document.getElementById("invitat");
+  try { const v = new URLSearchParams(location.search).get("inv"); if (v) invIn.value = v.toUpperCase(); } catch {}
+  invIn.addEventListener("input", () => { invIn.value = invIn.value.toUpperCase().replace(/\s/g, ""); invIn.classList.remove("rau"); });
   document.querySelectorAll(".pret button").forEach((b) => b.addEventListener("click", () => {
     const id = idIn.value.trim().toUpperCase();
     if (!RE_ID.test(id)) { idIn.classList.add("rau"); idIn.focus(); idIn.scrollIntoView({ block: "center" }); return; }
+    const inv = invIn.value.trim().toUpperCase();
+    if (inv && (!RE_ID.test(inv) || inv === id)) { invIn.classList.add("rau"); invIn.focus(); return; }
     const luni = b.dataset.luni, f = document.createElement("form");
     f.method = "post"; f.action = "https://www.paypal.com/cgi-bin/webscr"; f.target = "_blank";
     const camp = { cmd: "_xclick", business: PAYPAL, item_name: "Kraken Bot licence - " + (luni === "12" ? "1 year" : luni + (luni === "1" ? " month" : " months")),
-      item_number: "KRAKEN-" + luni, amount: b.dataset.suma, currency_code: "EUR", no_shipping: "1", on0: "PC ID", os0: id };
+      item_number: "KRAKEN-" + luni, amount: b.dataset.suma, currency_code: "EUR", no_shipping: "1", on0: "PC ID", os0: id, ...(inv ? { on1: "Invited by", os1: inv } : {}) };
     for (const [k, v] of Object.entries(camp)) { const i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = v; f.append(i); }
     document.body.append(f); f.submit(); f.remove();
   }));
@@ -278,6 +286,7 @@
     q7: "Unde găsesc ID-ul calculatorului? Se poate schimba?", a7: "E în stânga sus în Kraken Bot, sub nume (de exemplu „ID PC-7F3A91C2 · probă până la …”), și în fereastra de bun venit. Vine din Windows: rămâne același când repornești, actualizezi sau reinstalezi Kraken Bot. Se schimbă doar dacă reinstalezi Windows-ul sau folosești alt calculator — atunci ne scrii pe Discord și mutăm timpul rămas.",
     pTitle: "Prețuri", pLead: "Fiecare calculator nou are 2 zile gratuit la prima pornire a botului. După aceea, o licență merge pe un calculator.",
     pId: "ID-ul calculatorului tău (PC-XXXXXXXX) e în stânga sus în Kraken Bot, sub nume, și în fereastra de bun venit (butonul „Copiază ID-ul”). Scrie-l aici înainte să plătești: licența se pune pe acel calculator.",
+    pInv: "🎁 <b>Invită un prieten și primești 5 zile gratuit.</b> Când cineva invitat de tine își cumpără prima licență și scrie ID-ul calculatorului tău la „Invited by”, licența ta primește 5 zile în plus.",
     p1: "1 lună", p3: "3 luni", p12: "1 an", pBuy: "Plătește cu PayPal",
     pDupa: "După plată licența se activează, de obicei în câteva ore. Kraken Bot îți arată un mesaj și se deblochează singur — nimic de instalat sau de scris. Întrebări? Scrie-ne pe Discord.",
     nTitle: "Noutăți", nLead: "Fiecare versiune nouă se instalează singură când pornești Kraken Bot.",
