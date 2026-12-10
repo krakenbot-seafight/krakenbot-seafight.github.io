@@ -67,6 +67,19 @@
   .pret .suma { font: 800 40px Cinzel, serif; color: var(--gold); }
   .pret .per { color: var(--muted); font-size: 14px; }
   .pret button { margin-top: auto; border: 0; cursor: pointer; font: 600 15px Inter; padding: 13px; border-radius: 10px; background: linear-gradient(180deg, #f3c862, var(--gold2)); color: #1a1205; }
+  /* 10 dec: alegerea programului, sus: fiecare vizitator alege ce vrea să vadă */
+  .alege { padding: 26px 0 6px; }
+  .alege .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .alege button { display: flex; align-items: center; gap: 14px; text-align: left; background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 14px 18px; color: var(--text); cursor: pointer; font: inherit; }
+  .alege button img { width: 56px; height: 56px; flex: none; }
+  .alege button b { display: block; font: 800 18px Cinzel, serif; letter-spacing: .5px; }
+  .alege button span { color: var(--muted); font-size: 14px; }
+  .alege button:hover { border-color: #3a4f66; }
+  .alege button.on[data-p="bot"] { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold2) inset; }
+  .alege button.on[data-p="kt"] { border-color: #1673d8; box-shadow: 0 0 0 1px #1673d8 inset; }
+  @media (max-width: 640px) { .alege .wrap { grid-template-columns: 1fr; } }
+  body[data-p="bot"] [data-produs="kt"], body[data-p="kt"] [data-produs="bot"] { display: none !important; }
+  #translate { border-top: 0; padding-top: 40px; }
   /* 10 dec: Kraken Translate */
   .kt-cap { display: flex; align-items: center; gap: 18px; justify-content: center; flex-wrap: wrap; margin-bottom: 8px; }
   .kt-cap img { width: 84px; height: 84px; }
@@ -94,23 +107,33 @@
 </style>
 </head>
 <body>
+<script>/* 10 dec: programul ales, pus înainte de afișare (fără să se vadă o clipă celălalt) */try{document.body.dataset.p=/^#(translate|kt-)/.test(location.hash)||new URLSearchParams(location.search).get("p")==="translate"?"kt":/^#(features|pret|install|faq|nou)$/.test(location.hash)?"bot":(localStorage.getItem("produs")==="kt"?"kt":"bot")}catch(e){document.body.dataset.p="bot"}</script>
 <nav>
   <div class="wrap">
-    <a class="logo" href="#"><img src="kraken.png" alt=""> KRAKEN BOT</a>
+    <a class="logo" href="#" data-produs="bot"><img src="kraken.png" alt=""> KRAKEN BOT</a>
+    <a class="logo" href="#translate" data-produs="kt"><img src="kraken-translate.png" alt=""> KRAKEN TRANSLATE</a>
     <div class="links">
-      <a href="#features" data-t="nFeatures">Features</a>
-      <a href="#pret" data-t="nPret">Pricing</a>
-      <a href="#translate" data-t="nTr">Translate</a>
-      <a href="#install" data-t="nInstall">Install</a>
-      <a href="#nou" data-t="nNou" hidden>What's new</a>
-      <a href="#faq" data-t="nFaq">FAQ</a>
+      <a href="#features" data-t="nFeatures" data-produs="bot">Features</a>
+      <a href="#pret" data-t="nPret" data-produs="bot">Pricing</a>
+      <a href="#install" data-t="nInstall" data-produs="bot">Install</a>
+      <a href="#nou" data-t="nNou" data-produs="bot" hidden>What's new</a>
+      <a href="#faq" data-t="nFaq" data-produs="bot">FAQ</a>
+      <a href="#kt-pasi" data-t="nKtPasi" data-produs="kt">How to use</a>
+      <a href="#kt-pret" data-t="nPret" data-produs="kt">Pricing</a>
     </div>
     <a class="disc" href="#" target="_blank" rel="noopener">Discord</a>
     <div class="lang"><button data-l="en" class="on">EN</button><button data-l="ro">RO</button></div>
   </div>
 </nav>
 
-<header>
+<div class="alege">
+  <div class="wrap">
+    <button data-p="bot"><img src="kraken.png" alt=""><div><b>Kraken Bot</b><span data-t="aBot">Autopilot: sails, fights, collects and finishes missions for you</span></div></button>
+    <button data-p="kt"><img src="kraken-translate.png" alt=""><div><b>Kraken Translate</b><span data-t="aKt">The game in any of its 20 languages, on any server</span></div></button>
+  </div>
+</div>
+
+<header data-produs="bot">
   <div class="wrap">
     <img class="big" src="kraken.png" alt="Kraken Bot">
     <h1>Kraken Bot</h1>
@@ -120,7 +143,7 @@
   </div>
 </header>
 
-<section id="features">
+<section id="features" data-produs="bot">
   <div class="wrap">
     <h2 data-t="fTitle">What it does</h2>
     <p class="lead" data-t="fLead">Everything you would do yourself, done the same way a player does it: with the mouse and the keyboard.</p>
@@ -138,7 +161,7 @@
   </div>
 </section>
 
-<section id="install">
+<section id="install" data-produs="bot">
   <div class="wrap">
     <h2 data-t="iTitle">Install in 2 minutes</h2>
     <p class="lead" data-t="iLead">No installer, nothing to configure in Windows.</p>
@@ -163,7 +186,7 @@
   </div>
 </section>
 
-<section id="pret">
+<section id="pret" data-produs="bot">
   <div class="wrap">
     <h2 data-t="pTitle">Pricing</h2>
     <p class="lead" data-t="pLead">Every new computer gets 2 days free when Kraken Bot starts for the first time. After that, one licence works on one computer.</p>
@@ -184,18 +207,18 @@
 </section>
 
 <!-- 10 dec: Kraken Translate — program separat, licență separată pe același ID de calculator -->
-<section id="translate">
+<section id="translate" data-produs="kt">
   <div class="wrap">
     <div class="kt-cap"><img src="kraken-translate.png" alt="Kraken Translate"><h2 style="margin:0">Kraken Translate</h2></div>
     <p class="lead" data-t="tLead">Play Seafight on any server in any of the game's 20 languages. Your account is on TR1 and you only speak English? Choose “English” and the whole game — menus, missions, items, NPCs — appears in English. Any combination works: from any server language into any language of the game.</p>
+    <div style="text-align:center;margin:26px 0"><a class="btn albastru dl-kt" href="#"><span>⬇</span> <span data-t="tDownload">Download Kraken Translate</span></a>
+      <div class="meta" data-t="tMeta">Windows 10 / 11 · 64-bit · 2 days free</div></div>
     <div class="grid">
       <div class="card"><div class="ico">🌍</div><h3 data-t="t1t">20 languages, any server</h3><p data-t="t1">Pick the language at the top of the window; the game reloads in it. The server stays the same, only what you see changes.</p></div>
       <div class="card"><div class="ico">🎯</div><h3 data-t="t2t">The game's own texts</h3><p data-t="t2">No machine translation and no screen reading: the game already has all its texts in 20 languages, so you see the official names and terms.</p></div>
       <div class="card"><div class="ico">🪶</div><h3 data-t="t3t">Light and simple</h3><p data-t="t3">A small window for the game, nothing to set up. Player chat stays as the players write it.</p></div>
     </div>
-    <div style="text-align:center;margin:26px 0"><a class="btn albastru dl-kt" href="#"><span>⬇</span> <span data-t="tDownload">Download Kraken Translate</span></a>
-      <div class="meta" data-t="tMeta">Windows 10 / 11 · 64-bit · 2 days free</div></div>
-    <h3 style="text-align:center" data-t="tPasi">How to use it, step by step</h3>
+    <h3 style="text-align:center" id="kt-pasi" data-t="tPasi">How to use it, step by step</h3>
     <ol class="steps">
       <li data-t="tp1">Download the zip with the button above. Right-click it → <b>Extract All</b> → for example on your Desktop. Do not start it from inside the zip.</li>
       <li data-t="tp2">Open the “Kraken Translate” folder and start <b>Kraken Translate.exe</b>. If Windows shows “Windows protected your PC”, click <b>More info</b> → <b>Run anyway</b>.</li>
@@ -207,6 +230,7 @@
       <li data-t="tp8">You can change the language at any time from the same list: the game reloads in the new language. “Server language” puts it back as it was.</li>
       <li data-t="tp9">Player chat is not translated: messages stay exactly as the players write them.</li>
     </ol>
+    <h3 style="text-align:center" id="kt-pret" data-t="pTitle">Pricing</h3>
     <div class="idpc">
       <input id="idpc-kt" placeholder="PC-XXXXXXXX" maxlength="11" autocomplete="off" spellcheck="false">
       <p data-t="tId">Your computer ID (PC-XXXXXXXX) is at the top of Kraken Translate. It is the same ID as in Kraken Bot, but the two licences are separate.</p>
@@ -220,7 +244,7 @@
   </div>
 </section>
 
-<section id="nou" hidden>
+<section id="nou" data-produs="bot" hidden>
   <div class="wrap">
     <h2 data-t="nTitle">What's new</h2>
     <p class="lead" data-t="nLead">Every new version installs itself when you start Kraken Bot.</p>
@@ -228,7 +252,7 @@
   </div>
 </section>
 
-<section id="faq">
+<section id="faq" data-produs="bot">
   <div class="wrap">
     <h2>FAQ</h2>
     <div class="faq">
@@ -243,7 +267,7 @@
   </div>
 </section>
 
-<section class="cta">
+<section class="cta" data-produs="bot">
   <div class="wrap">
     <h2 data-t="cTitle">Ready to set sail?</h2>
     <p class="lead" data-t="cLead">Download Kraken Bot, press START and let the Kraken do the work.</p>
@@ -254,8 +278,8 @@
 
 <footer>
   <div class="wrap">
-    <p>© Kraken Bot</p>
-    <p data-t="foot">Kraken Bot is an independent program and is not affiliated with or endorsed by the makers of Seafight.</p>
+    <p>© Kraken Bot · Kraken Translate</p>
+    <p data-t="foot">Kraken Bot and Kraken Translate are independent programs and are not affiliated with or endorsed by the makers of Seafight.</p>
   </div>
 </footer>
 
@@ -294,6 +318,20 @@
     for (const [k, v] of Object.entries(camp)) { const i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = v; f.append(i); }
     document.body.append(f); f.submit(); f.remove();
   }));
+  // 10 dec: alegerea programului. Adresa are prioritate (#translate din anunțuri și din program), apoi ultima alegere.
+  function alege(p, sari) {
+    document.body.dataset.p = p;
+    document.querySelectorAll(".alege button").forEach((b) => b.classList.toggle("on", b.dataset.p === p));
+    document.title = p === "kt" ? "Kraken Translate" : "Kraken Bot";
+    try { localStorage.setItem("produs", p); } catch {}
+    if (sari) window.scrollTo({ top: 0 });
+  }
+  document.querySelectorAll(".alege button").forEach((b) => (b.onclick = () => { alege(b.dataset.p, true); if (location.hash) history.replaceState(null, "", location.pathname + location.search); }));
+  const dinAdresa = () => (/^#(translate|kt-)/.test(location.hash) || new URLSearchParams(location.search).get("p") === "translate" ? "kt" : /^#(features|pret|install|faq|nou)$/.test(location.hash) ? "bot" : null);
+  let pStart = dinAdresa();
+  if (!pStart) { try { pStart = localStorage.getItem("produs"); } catch {} }
+  alege(pStart === "kt" ? "kt" : "bot");
+  window.addEventListener("hashchange", () => { const p = dinAdresa(); if (p) alege(p); });
   // 10 dec: Kraken Translate — aceeași plată PayPal, alt produs („Kraken Translate licence”, KT-<luni>), fără invitații
   const LINK_KT = "https://github.com/krakenbot-seafight/kraken-translate/releases/latest/download/Kraken-Translate.zip";
   document.querySelectorAll("a.dl-kt").forEach((a) => (a.href = LINK_KT));
@@ -351,6 +389,8 @@
     t2t: "Textele oficiale ale jocului", t2: "Fără traducere automată și fără citit de pe ecran: jocul are deja toate textele în 20 de limbi, deci vezi numele și termenii oficiali.",
     t3t: "Ușor și simplu", t3: "O fereastră mică pentru joc, nimic de configurat. Chatul dintre jucători rămâne cum îl scriu ei.",
     tPasi: "Cum îl folosești, pas cu pas",
+    aBot: "Pilot automat: navighează, luptă, strânge și termină misiunile pentru tine", aKt: "Jocul în oricare din cele 20 de limbi ale lui, pe orice server",
+    nKtPasi: "Cum se folosește",
     tp1: "Descarci arhiva cu butonul de sus. Click dreapta pe ea → <b>Extrage tot</b> → de exemplu pe Desktop. Nu porni programul din interiorul arhivei.",
     tp2: "Deschizi folderul „Kraken Translate” și pornești <b>Kraken Translate.exe</b>. Dacă Windows arată „Windows a protejat PC-ul”, apeși <b>Mai multe informații</b> → <b>Executare oricum</b>.",
     tp3: "Prima dată apare o fereastră cu cele 2 zile gratuite și ID-ul calculatorului (<b>PC-XXXXXXXX</b>). ID-ul se vede mereu sus, în dreapta ferestrei.",
